@@ -1,0 +1,1 @@
+-- No PostgreSQL vector migration required for OpenSearch.

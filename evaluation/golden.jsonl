@@ -1,0 +1,4 @@
+{"question":"What was FY 2025 revenue?","reference":"1200 INR crore","reference_contexts":["FY 2025 revenue: 1200 INR crore"],"kind":"numeric"}
+{"question":"What was FY 2024 revenue?","reference":"1000 INR crore","reference_contexts":["FY 2024 revenue: 1000 INR crore"],"kind":"numeric"}
+{"question":"What was FY 2025 net profit?","reference":"400 INR crore","reference_contexts":["FY 2025 net profit: 400 INR crore"],"kind":"numeric"}
+{"question":"What was FY 2026 revenue?","reference":"Insufficient evidence","reference_contexts":[],"kind":"abstention"}

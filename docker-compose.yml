@@ -1,0 +1,43 @@
+x-common: &common
+  build: .
+  image: financial-rag-v5:local
+  env_file: .env
+  volumes:
+    - ./logs:/app/logs
+    - ./output:/app/output
+    - model-cache:/models
+  environment: &backend
+    DATABASE_URL: ${DOCKER_DATABASE_URL:?Set DOCKER_DATABASE_URL in .env}
+    OPENSEARCH_URL: http://host.docker.internal:9200
+    OLLAMA_URL: http://host.docker.internal:11434
+    OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://host.docker.internal:4318/v1/traces
+    LOG_DIR: logs
+services:
+  api:
+    <<: *common
+    command: [ python, -m, uvicorn, 'app.api.main:app', --host, 0.0.0.0, --port, '8000' ]
+    environment:
+      <<: *backend
+      MCP_SERVER_URL: http://mcp:8080/mcp
+      OTEL_SERVICE_NAME: financial-rag-api
+    ports: [ '127.0.0.1:8000:8000' ]
+    depends_on: [ mcp ]
+  mcp:
+    <<: *common
+    command: [ python, -m, app.mcp.server ]
+    environment:
+      <<: *backend
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: '8080'
+      OTEL_SERVICE_NAME: financial-rag-mcp
+    ports: [ '127.0.0.1:8080:8080' ]
+  frontend:
+    <<: *common
+    command: [ python, -m, streamlit, run, frontend/ui.py, --server.address, 0.0.0.0, --server.port, '8501' ]
+    environment:
+      API_URL: http://api:8000
+      LOG_DIR: logs
+    ports: [ '0.0.0.0:8501:8501' ]
+    depends_on: [ api ]
+volumes:
+  model-cache:

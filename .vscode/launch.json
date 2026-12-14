@@ -1,0 +1,119 @@
+
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug FastAPI",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": [
+                "app.api.main:app",
+                "--host", "127.0.0.1",
+                "--port", "8000"
+            ],
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Debug Streamlit",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "streamlit",
+            "args": [
+                "run",
+                "frontend/ui.py",
+                "--server.address", "127.0.0.1",
+                "--server.port", "8501"
+            ],
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Debug MCP Server",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "app.mcp.server",
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Debug PDF Ingestion",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "scripts.cli",
+            "args": [
+                "ingest",
+                "${input:pdfPath}"
+            ],
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Debug Hybrid Retrieval",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "scripts.cli",
+            "args": [
+                "search",
+                "${input:searchQuery}",
+                "--k", "5"
+            ],
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Debug RAGAS Evaluation",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "evaluation.run",
+            "args": [
+                "--document-id",
+                "${input:documentId}"
+            ],
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Debug Full RAG Application",
+            "configurations": [
+                "Debug FastAPI",
+                "Debug Streamlit",
+                "Debug MCP Server"
+            ],
+            "stopAll": true
+        }
+    ],
+    "inputs": [
+        {
+            "id": "pdfPath",
+            "type": "promptString",
+            "description": "Enter the PDF file path"
+        },
+        {
+            "id": "searchQuery",
+            "type": "promptString",
+            "description": "Enter your financial question",
+            "default": "What was the revenue in 2025?"
+        },
+        {
+            "id": "documentId",
+            "type": "promptString",
+            "description": "Enter the document ID"
+        }
+    ]
+}

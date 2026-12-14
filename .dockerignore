@@ -1,0 +1,39 @@
+# Virtual environments
+venv/
+.venv/
+env/
+**/venv/
+**/.venv/
+
+# Python cache
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# Git
+.git/
+.gitignore
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Logs
+logs/
+*.log
+
+# Testing cache
+.pytest_cache/
+.mypy_cache/
+.coverage
+
+# Local model cache
+.cache/
+models/
+
+# OS files
+.DS_Store
+
+# Environment variables
+.env.*
