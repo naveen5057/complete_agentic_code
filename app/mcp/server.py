@@ -2,7 +2,12 @@ from mcp.server.fastmcp import FastMCP
 from app.retrieval.service import retrieve
 from app.validation.financial import reconcile
 from app.database.repository import get_table
-mcp=FastMCP('financial-rag',host='127.0.0.1',port=8080)
+import os
+mcp = FastMCP(
+    "Financial RAG MCP Server",
+    host=os.getenv("MCP_HOST", "127.0.0.1"),
+    port=int(os.getenv("MCP_PORT", "8080"))
+)
 
 @mcp.tool()
 def search_financial_documents(question:str,document_id:str|None=None)->list:

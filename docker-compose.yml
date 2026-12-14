@@ -1,0 +1,147 @@
+
+name: financial-rag
+
+x-app-common: &app-common
+  build:
+    context: .
+    dockerfile: Dockerfile
+
+  image: financial-rag-v4:local
+
+  env_file:
+    - .env
+
+  restart: unless-stopped
+
+  environment: &backend-env
+    DATABASE_URL: "${DOCKER_DATABASE_URL:?Set DOCKER_DATABASE_URL}"
+    OPENSEARCH_URL: "http://host.docker.internal:9200"
+    OPENSEARCH_INDEX: "financial_chunks_v1"
+
+    OLLAMA_URL: "http://host.docker.internal:11434"
+    OLLAMA_MODEL: "qwen2.5:7b"
+
+    OTEL_ENABLED: "${OTEL_ENABLED:-false}"
+    OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: "http://host.docker.internal:4318/v1/traces"
+
+    HF_HOME: "/models/huggingface"
+    TOKENIZERS_PARALLELISM: "false"
+
+  volumes:
+    - model-cache:/models
+    - ./output:/app/output
+
+  networks:
+    - rag-network
+
+services:
+
+  # ==============================
+  # FastAPI Backend
+  # ==============================
+
+  api:
+    <<: *app-common
+
+    container_name: financial-rag-api
+
+    command:
+      - python
+      - -m
+      - uvicorn
+      - app.api.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    environment:
+      <<: *backend-env
+      OTEL_SERVICE_NAME: financial-rag-api
+
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -f
+        - http://localhost:8000/openapi.json
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # ==============================
+  # Streamlit Frontend
+  # ==============================
+
+  frontend:
+    <<: *app-common
+
+    container_name: financial-rag-frontend
+
+    command:
+      - python
+      - -m
+      - streamlit
+      - run
+      - frontend/ui.py
+      - --server.address
+      - 0.0.0.0
+      - --server.port
+      - "8501"
+      - --server.headless
+      - "true"
+
+    ports:
+      - "127.0.0.1:8501:8501"
+
+    environment:
+      API_URL: "http://api:8000"
+      OTEL_SERVICE_NAME: financial-rag-frontend
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -f
+        - http://localhost:8501/_stcore/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ==============================
+  # MCP Server
+  # ==============================
+
+  mcp:
+    <<: *app-common
+
+    container_name: financial-rag-mcp
+
+    command:
+      - python
+      - -m
+      - app.mcp.server
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    environment:
+      <<: *backend-env
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8080"
+      OTEL_SERVICE_NAME: financial-rag-mcp
+
+volumes:
+  model-cache:
+
+networks:
+  rag-network:
+    driver: bridge
