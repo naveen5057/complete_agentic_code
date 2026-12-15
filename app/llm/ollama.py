@@ -1,7 +1,9 @@
-from app.observability.tracing import traced
-import os, json
+import json
+import os
+
 import requests
-from app.core import config
+
+from app.observability.tracing import traced
 
 
 @traced("llm.ollama.generate")
