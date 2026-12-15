@@ -11,6 +11,9 @@ mcp = FastMCP(
     "financial-rag",
     host=os.getenv("MCP_HOST", "127.0.0.1"),
     port=int(os.getenv("MCP_PORT", "8080")),
+    stateless_http=True,
+    json_response=True,
+    
 )
 
 
